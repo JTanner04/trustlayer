@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { usePreview } from "./preview-context";
 import { CURRENT_USER, counterpart, formatDate, person } from "./model";
 import {
@@ -238,6 +238,14 @@ export function AgreementDetail() {
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
+  // The button a user presses is replaced after each step, so move keyboard focus to
+  // the next control instead of letting it fall back to the top of the page.
+  const focusNext = useRef<string | null>(null);
+  useEffect(() => {
+    if (!focusNext.current) return;
+    document.querySelector<HTMLElement>(`[data-focus="${focusNext.current}"]`)?.focus();
+    focusNext.current = null;
+  });
   const a = agreements.find((a) => a.id === id);
   if (!a)
     return (
@@ -257,13 +265,13 @@ export function AgreementDetail() {
   const awaitingOtherAcceptance = a.status === "open" && !a.accepted_at && a.creator_id === CURRENT_USER;
   async function accept() {
     setSaving(true); setError(""); setNotice("");
-    try { await acceptAgreement(id); setNotice("Agreement accepted. Either of you can mark it complete when the work is done."); }
+    try { await acceptAgreement(id); focusNext.current = "mark"; setNotice("Agreement accepted. Either of you can mark it complete when the work is done."); }
     catch (reason) { setError(reason instanceof Error ? reason.message : "Could not accept this agreement."); }
     finally { setSaving(false); }
   }
   async function complete() {
     setSaving(true); setError(""); setNotice("");
-    try { await completeAgreement(id); setConfirm(false); setNotice("Marked complete. You can now leave a review."); }
+    try { await completeAgreement(id); focusNext.current = "review"; setConfirm(false); setNotice("Marked complete. You can now leave a review."); }
     catch (reason) { setError(reason instanceof Error ? reason.message : "Could not complete this agreement."); }
     finally { setSaving(false); }
   }
@@ -349,25 +357,27 @@ export function AgreementDetail() {
                       className={s.primary}
                       onClick={() => void complete()}
                       disabled={saving}
+                      data-focus="confirm"
                     >
                       {saving ? "Completing…" : "Confirm completion"}
                     </button>
                     <button
                       className={s.secondary}
-                      onClick={() => setConfirm(false)}
+                      onClick={() => { focusNext.current = "mark"; setConfirm(false); }}
                     >
                       Cancel
                     </button>
                   </div>
                 </div>
               ) : (
-                <button className={s.primary} onClick={() => setConfirm(true)}>
+                <button className={s.primary} data-focus="mark" onClick={() => { focusNext.current = "confirm"; setConfirm(true); }}>
                   <Icon name="check" />
                   Mark complete
                 </button>
               )
             ) : (
               <Link
+                data-focus="review"
                 className={myReview ? s.secondary : s.primary}
                 href={
                   myReview
