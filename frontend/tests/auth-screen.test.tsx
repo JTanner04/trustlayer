@@ -66,4 +66,13 @@ describe("AuthScreen", () => {
     expect(input).toHaveAttribute("type", "text");
     expect(screen.getByRole("button", { name: "Hide password" })).toHaveAttribute("aria-pressed", "true");
   });
+
+  it("continues to the requested page after logging in", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ user: { id: "u1" } })));
+    render(<AuthScreen mode="login" next="/agreements/new?participant=abc" />);
+    expect(screen.getByRole("link", { name: /create an account/i })).toHaveAttribute("href", "/signup?next=%2Fagreements%2Fnew%3Fparticipant%3Dabc");
+    type(/email/i, "a@b.test"); type(/^password$/i, "pw");
+    submit();
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/agreements/new?participant=abc"));
+  });
 });

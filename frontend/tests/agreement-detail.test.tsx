@@ -28,6 +28,7 @@ describe("AgreementDetail", () => {
     render(<AgreementDetail />);
     fireEvent.click(screen.getByRole("button", { name: /accept agreement/i }));
     expect(acceptAgreement).toHaveBeenCalledWith("a1");
+    expect(await screen.findByText(/Agreement accepted/)).toBeInTheDocument();
   });
 
   it("tells the creator to wait for acceptance", () => {
@@ -44,6 +45,7 @@ describe("AgreementDetail", () => {
     expect(completeAgreement).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: /confirm completion/i }));
     expect(completeAgreement).toHaveBeenCalledWith("a1");
+    expect(await screen.findByText("Marked complete. You can now leave a review.")).toBeInTheDocument();
   });
 
   it("shows the API error when completion fails", async () => {

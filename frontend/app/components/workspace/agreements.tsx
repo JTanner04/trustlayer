@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { usePreview } from "./preview-context";
 import { CURRENT_USER, counterpart, formatDate, person } from "./model";
 import {
@@ -98,28 +98,46 @@ export function Agreements() {
   );
 }
 
-export function NewAgreement() {
-  const { createAgreement, currentUserId } = usePreview();
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+type Lookup = { id: string; state: "found" | "missing" | "failed"; name?: string };
+
+export function NewAgreement({ initialParticipant = "" }: { initialParticipant?: string }) {
+  const { createAgreement, currentUserId, findMember } = usePreview();
   const router = useRouter();
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [participant, setParticipant] = useState(initialParticipant);
+  const [lookup, setLookup] = useState<Lookup | null>(null);
+  const candidate = participant.trim();
+  const lookupReady = UUID.test(candidate) && candidate !== currentUserId;
+
+  // Show who the ID belongs to before the agreement is created.
+  useEffect(() => {
+    if (!lookupReady) return;
+    let cancelled = false;
+    findMember(candidate).then(
+      (name) => { if (!cancelled) setLookup({ id: candidate, state: name ? "found" : "missing", name: name ?? undefined }); },
+      () => { if (!cancelled) setLookup({ id: candidate, state: "failed" }); },
+    );
+    return () => { cancelled = true; };
+  }, [candidate, lookupReady, findMember]);
+  const shown = lookupReady && lookup?.id === candidate ? lookup : null;
+
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
     const title = String(data.get("title") ?? "").trim();
     const participant_id = String(data.get("participant") ?? "").trim();
     if (!title) return setError("Add a title for this agreement.");
-    if (
-      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
-        participant_id,
-      ) ||
-      participant_id === currentUserId
-    )
+    if (!UUID.test(participant_id) || participant_id === currentUserId)
       return setError("Enter another participant’s valid user ID.");
+    setSaving(true);
     try {
       const id = await createAgreement({ title, participant_id, description: String(data.get("description") ?? "") });
       router.push(`/agreements/${id}`);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Could not create agreement.");
+      setSaving(false);
     }
   }
   return (
@@ -153,11 +171,20 @@ export function NewAgreement() {
             <input
               name="participant"
               required
+              value={participant}
+              onChange={(e) => setParticipant(e.target.value)}
               placeholder="Paste another TrustLayer user’s ID"
-              aria-describedby="participant-help"
+              aria-describedby="participant-help participant-lookup"
+              spellCheck={false}
+              autoCapitalize="none"
             />
             <span id="participant-help">
-              Ask your collaborator for the user ID shown in their profile settings.
+              Ask your collaborator for the user ID on their profile settings page, or
+              open their public profile and choose “Start an agreement”.
+            </span>
+            <span id="participant-lookup" className={s.lookup} aria-live="polite">
+              {shown?.state === "found" && <span className={s.lookupFound}>✓ Inviting {shown.name}</span>}
+              {shown?.state === "missing" && <span className={s.lookupMissing}>No TrustLayer member has this ID.</span>}
             </span>
           </label>
           <label className={s.field}>
@@ -177,8 +204,8 @@ export function NewAgreement() {
             <Link className={s.secondary} href="/agreements">
               Cancel
             </Link>
-            <button className={s.primary} type="submit">
-              Create agreement
+            <button className={s.primary} type="submit" disabled={saving}>
+              {saving ? "Creating…" : "Create agreement"}
               <Icon name="arrow" />
             </button>
           </div>
@@ -210,6 +237,7 @@ export function AgreementDetail() {
   const [confirm, setConfirm] = useState(false);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState("");
   const a = agreements.find((a) => a.id === id);
   if (!a)
     return (
@@ -228,14 +256,14 @@ export function AgreementDetail() {
   const awaitingMyAcceptance = a.status === "open" && !a.accepted_at && a.participant_id === CURRENT_USER;
   const awaitingOtherAcceptance = a.status === "open" && !a.accepted_at && a.creator_id === CURRENT_USER;
   async function accept() {
-    setSaving(true); setError("");
-    try { await acceptAgreement(id); }
+    setSaving(true); setError(""); setNotice("");
+    try { await acceptAgreement(id); setNotice("Agreement accepted. Either of you can mark it complete when the work is done."); }
     catch (reason) { setError(reason instanceof Error ? reason.message : "Could not accept this agreement."); }
     finally { setSaving(false); }
   }
   async function complete() {
-    setSaving(true); setError("");
-    try { await completeAgreement(id); setConfirm(false); }
+    setSaving(true); setError(""); setNotice("");
+    try { await completeAgreement(id); setConfirm(false); setNotice("Marked complete. You can now leave a review."); }
     catch (reason) { setError(reason instanceof Error ? reason.message : "Could not complete this agreement."); }
     finally { setSaving(false); }
   }
@@ -352,6 +380,14 @@ export function AgreementDetail() {
               </Link>
             )}
             {error && <p role="alert" className={s.error}>{error}</p>}
+            <div role="status" aria-live="polite">
+              {notice && (
+                <p className={s.notice}>
+                  <Icon name="check" />
+                  {notice}
+                </p>
+              )}
+            </div>
           </section>
           {agreementReviews.length > 0 && (
             <section>

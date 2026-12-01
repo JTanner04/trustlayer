@@ -1,0 +1,8 @@
+# Public profiles and marketing pages may be indexed; signed-in workspace pages may not.
+User-agent: *
+Disallow: /dashboard
+Disallow: /agreements
+Disallow: /reviews
+Disallow: /profile
+Disallow: /settings
+Disallow: /api/

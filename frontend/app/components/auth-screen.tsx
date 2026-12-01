@@ -24,7 +24,7 @@ function Icon({ name }: { name: IconName }) {
   );
 }
 
-export default function AuthScreen({ mode }: { mode: "login" | "signup" }) {
+export default function AuthScreen({ mode, next = "/dashboard" }: { mode: "login" | "signup"; next?: string }) {
   const isSignup = mode === "signup";
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
@@ -63,7 +63,7 @@ export default function AuthScreen({ mode }: { mode: "login" | "signup" }) {
         setError(result.error ?? "We could not complete that request. Please try again.");
         return;
       }
-      router.replace("/dashboard");
+      router.replace(next);
       router.refresh();
     } catch {
       setError("Could not reach TrustLayer. Check that both the frontend and API are running.");
@@ -133,7 +133,7 @@ export default function AuthScreen({ mode }: { mode: "login" | "signup" }) {
 
             <p className={styles.switchAccount}>
               {isSignup ? "Already have an account? " : "New to TrustLayer? "}
-              <Link href={isSignup ? "/login" : "/signup"}>{isSignup ? "Log in" : "Create an account"}<Icon name="arrow" /></Link>
+              <Link href={`${isSignup ? "/login" : "/signup"}${next === "/dashboard" ? "" : `?next=${encodeURIComponent(next)}`}`}>{isSignup ? "Log in" : "Create an account"}<Icon name="arrow" /></Link>
             </p>
           </div>
         </section>

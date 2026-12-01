@@ -48,7 +48,8 @@ describe("PreviewProvider", () => {
   it("redirects to login when the session is missing or expired", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ error: "Please log in to continue." }, { status: 401 })));
     render(<PreviewProvider><Probe /></PreviewProvider>);
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/login"));
+    window.history.replaceState(null, "", "/agreements/a1?tab=reviews");
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/login?next=%2Fagreements%2Fa1%3Ftab%3Dreviews"));
   });
 
   it("shows an error for other failures instead of redirecting", async () => {

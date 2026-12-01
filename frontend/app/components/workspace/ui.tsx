@@ -191,7 +191,13 @@ export function Stars({ rating }: { rating: number }) {
 }
 export function AgreementTable({ agreements }: { agreements: Agreement[] }) {
   return (
-    <div className={s.tableScroll}>
+    <div
+      className={s.tableScroll}
+      // Keyboard users can focus and arrow-scroll the table when it overflows on small screens.
+      tabIndex={0}
+      role="region"
+      aria-label="Agreements table"
+    >
       <table className={s.table}>
         <thead>
           <tr>
@@ -269,5 +275,19 @@ export function ReviewCard({
         </Link>
       </div>
     </article>
+  );
+}
+/** Placeholder layout shown while workspace data or the next page is loading. */
+export function WorkspaceSkeleton() {
+  return (
+    <div className={s.skeleton} role="status" aria-live="polite">
+      <span className={s.srOnly}>Loading your workspace…</span>
+      <div className={s.skeletonLine} style={{ width: "22%" }} />
+      <div className={s.skeletonLine} style={{ width: "48%", height: 30 }} />
+      <div className={s.skeletonGrid}>
+        {[0, 1, 2].map((n) => <div key={n} className={s.skeletonBlock} />)}
+      </div>
+      <div className={s.skeletonBlock} style={{ height: 220 }} />
+    </div>
   );
 }
