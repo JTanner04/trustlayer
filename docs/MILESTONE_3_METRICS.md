@@ -75,8 +75,19 @@ npx lighthouse https://<public-url>/ --only-categories=performance,accessibility
 
 ## 3. Deployment frequency
 
-**TODO (team), once CD is running.** Recommended way to measure it, so the
-number comes from records rather than memory:
+Hosting: the frontend is on **Vercel** (auto-deploys `main`) and the API is on
+**Render**. Count each separately. Vercel records every deployment as a GitHub
+Deployment (see [FRONTEND_DEPLOYMENT_VERCEL.md](FRONTEND_DEPLOYMENT_VERCEL.md#continuous-deployment)):
+
+```sh
+gh api "repos/JTanner04/trustlayer/deployments?environment=Production&per_page=100" --jq 'length'
+```
+
+For Render deploys, use the Render dashboard's deploy history (Jeremiah).
+
+**TODO (team), once CD is running.** If you use a GitHub Actions deploy
+workflow instead, count it like this, so the number comes from records rather
+than memory:
 
 ```sh
 # Production deployments = successful runs of the deploy workflow on main
