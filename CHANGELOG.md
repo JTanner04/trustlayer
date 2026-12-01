@@ -22,6 +22,8 @@ All notable TrustLayer changes are documented here.
 - Content-Security-Policy header on all frontend responses.
 - Milestone 3 frontend report, metrics report, AI-assisted workflow
   disclosure, and new desktop/tablet/mobile screenshots.
+- Keyboard-only E2E checks (skip link, visible focus, full flow, 200% zoom reflow),
+  Lighthouse results, and the semester retrospective.
 
 ### Changed
 
@@ -47,6 +49,10 @@ All notable TrustLayer changes are documented here.
 - 11 text colors below WCAG AA contrast; the agreements table could not be
   scrolled by keyboard.
 - Workspace pages briefly showed half-loaded data ("Welcome back, .").
+- Keyboard focus fell back to the top of the page after accepting, completing,
+  or cancelling on an agreement; it now moves to the next control.
+- `robots.txt` blocked public profiles from search engines (`/profile` prefix
+  also matched `/profiles/`).
 
 ## [milestone-2] - November 2026
 

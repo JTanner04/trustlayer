@@ -66,6 +66,18 @@ These are mistakes the AI made, or that its tests exposed, and how each was hand
    patched 16.4.6, after checking that release's docs for breaking changes. All
    lint, type, unit, build, E2E, and Docker checks were re-run on the new version.
 
+9. **Keyboard focus was lost after actions.** The keyboard-only test showed that
+   pressing **Accept agreement** or **Mark complete** dropped focus to the top
+   of the page, which fails WCAG 2.4.3. **Fixed in the app:** focus now moves
+   to the next control. A unit test and an E2E check keep it from coming back.
+10. **The AI's own `robots.txt` blocked public profiles.** Its rule
+    `Disallow: /profile` also matched `/profiles/...` by prefix, so search
+    engines would have skipped every reputation page. **Caught by Lighthouse**
+    (SEO 63), then fixed with `Disallow: /profile$` (SEO 100).
+11. **A test raced the page load.** The keyboard test pressed Tab while the
+    review page was still showing its loading skeleton. **Edited:** the test
+    now waits for the page heading, as a real keyboard user would.
+
 ## AI suggestions rejected or deferred
 
 | Suggestion | Decision | Reason |
@@ -77,15 +89,28 @@ These are mistakes the AI made, or that its tests exposed, and how each was hand
 
 ## How AI output was verified
 
-- Every change ran through lint, the type check, 82 unit tests with coverage
-  floors, the production build, and 26 Playwright tests (13 flows × 2
-  viewports), repeated to check for flakiness.
+- Every change ran through lint, the type check, 83 unit tests with coverage
+  floors, the production build, and 30 Playwright runs (13 flows × 2 viewports
+  plus 4 keyboard-only checks), repeated to check for flakiness.
+- Lighthouse was run on the production build (100 on Accessibility, Best
+  Practices, and SEO for every page tested).
 - The Docker image was built and started, and the container was checked to run
   as the non-root `node` user.
 - Screenshots were reviewed by eye at desktop, tablet, and mobile sizes.
 - Final acceptance is human: Jailin reviews each PR diff and runs CI before
   merging, and Jeremiah reviews as the second team member.
 
-> **Jailin:** add one or two sentences in your own words about what you
-> changed or pushed back on while reviewing, so the record reflects your
-> judgment as well as the tool's.
+## Jailin's review notes
+
+*(Drafted with the AI from Jailin's own decisions in this session. Jailin should
+reread this and change anything that isn't how they would put it.)*
+
+I used the AI as a pair programmer, not an autopilot. I approved the plan
+before any code was written. I kept merging to `main` in my own hands by
+opening the pull requests myself and waiting for CI. When CI failed on the
+type check, I pasted the error back and had the AI explain the cause before
+accepting a fix. The most useful part was that the tests found real problems
+in my UI that I hadn't noticed: sign-out missing on phones, low-contrast text,
+and keyboard focus getting lost. The lesson I'm taking away is to treat AI
+output like a teammate's PR. It needs evidence (tests, screenshots, a clean CI
+run) before I accept it.

@@ -173,7 +173,8 @@ The [Milestone 2 test and security report](docs/MILESTONE_2_TEST_AND_SECURITY.md
 documents the test plan, threat model, OWASP assessment, and hardening work.
 For Milestone 3, see the [frontend report](docs/MILESTONE_3_FRONTEND.md) (tests,
 accessibility, risks, known limitations), the [metrics report](docs/MILESTONE_3_METRICS.md),
-and the [AI-assisted workflow disclosure](docs/AI_ASSISTED_WORKFLOW.md).
+the [AI-assisted workflow disclosure](docs/AI_ASSISTED_WORKFLOW.md), and the
+[semester retrospective](docs/SEMESTER_RETROSPECTIVE.md).
 See the [changelog](CHANGELOG.md) for release history and the
 [development workflow](docs/DEVELOPMENT_WORKFLOW.md) for branch, commit, and
 review conventions.
