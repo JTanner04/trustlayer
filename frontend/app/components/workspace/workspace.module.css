@@ -231,7 +231,8 @@
   margin-left: auto;
   color: #637255;
 }
-.signOut {
+/* .app prefix outranks the `.app button { font: inherit }` reset above. */
+.app .signOut {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -1505,8 +1506,7 @@
   }
   .navCaption,
   .sidebarNote,
-  .account,
-  .signOut {
+  .account {
     display: none;
   }
   .navigation {
@@ -1533,8 +1533,19 @@
     position: absolute;
     right: 15px;
     top: 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
   }
   .homeLink {
+    padding: 8px 0;
+    font-size: 9px;
+  }
+  /* Keep sign-out reachable on phones so a shared device can switch accounts. */
+  .app .signOut {
+    width: auto;
+    min-height: 38px;
+    margin-top: 0;
     padding: 8px 0;
     font-size: 9px;
   }

@@ -2,6 +2,27 @@
 
 All notable TrustLayer changes are documented here.
 
+## [Unreleased]
+
+### Added
+
+- Frontend unit and component test suite (Vitest + React Testing Library) with
+  coverage floors enforced in CI.
+- Playwright end-to-end tests for sign-up/login, the full agreement and review
+  flow, public profiles, and route protection, on desktop and mobile viewports.
+- CI jobs for frontend tests with coverage and for end-to-end tests, with
+  coverage and Playwright reports uploaded as artifacts.
+
+### Changed
+
+- Frontend now targets Node.js 22 (CI and Docker image).
+- The API proxy allow-list moved to `frontend/app/lib/proxy-allowlist.ts`.
+
+### Fixed
+
+- Sign out was hidden on screens narrower than 760px; it is now available on phones.
+- The sign-out button ignored its intended font size because a broader reset rule won.
+
 ## [milestone-2] - November 2026
 
 ### Added
