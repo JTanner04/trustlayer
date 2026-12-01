@@ -13,7 +13,8 @@ the release date.
 | Milestone 1 (Sep 30) | not measured | none (no frontend tests) | 0 |
 | Milestone 2 (Nov 2) | 37.40% ([report](MILESTONE_2_COVERAGE.md)) | none (no frontend tests) | 0 |
 | Milestone 3, test PR | **TODO (team):** rerun `axum-api/scripts/coverage.sh` | 88.50% | 64 unit + 14 E2E runs |
-| Milestone 3, polish PR | **TODO (team)** | **87.57%** (branches 81.46%) | 82 unit + 26 E2E runs |
+| Milestone 3, polish PR | **TODO (team)** | 87.57% (branches 81.46%) | 82 unit + 26 E2E runs |
+| Milestone 3, final frontend | **TODO (team)** | **88.05%** (branches 81.55%) | 83 unit + 30 E2E runs |
 
 Frontend coverage covers `app/lib` and `app/components`, measured with Vitest
 and V8 (`npm run test:coverage`). The coverage dipped slightly between the two
@@ -38,12 +39,39 @@ integration script.
 | Accessibility (axe-core, WCAG 2.1 A/AA) | **0 violations** on 11 pages × 2 viewports (was 12 distinct issues before the fixes) | `e2e/accessibility.spec.ts` |
 | Known vulnerabilities in shipped dependencies | **0** (was 1 critical in Next.js 16.3.6, fixed by upgrading to 16.4.6) | `npm audit --omit=dev` |
 | Known vulnerabilities in dev-only tooling | 8 (7 moderate, 1 high), all from `minimatch` in the typescript-eslint lint toolchain; none ship in the app | `npm audit` |
-| E2E stability | 52 / 52 passing when the suite was repeated twice (`--repeat-each=2`) | `npx playwright test --repeat-each=2` |
+| E2E stability | 52 / 52 passing when the suite was repeated twice (`--repeat-each=2`); the keyboard spec passed 12 / 12 over 3 repeats | `npx playwright test --repeat-each=N` |
 | Frontend production image size | **447 MB**, down from 1.32 GB (−66%) after switching to standalone output | `docker images` |
 
 **TODO (team):** add Clippy's warning count (expected 0, because CI denies
-warnings) and Lighthouse scores (Performance, Accessibility, Best Practices,
-SEO) for `/` and a public profile, measured against the public URL.
+warnings).
+
+### Lighthouse
+
+Lighthouse 13.6.0 run on November 30, 2026 against the **local production
+build** (`npm run build && npm run start`, headless Chrome), mobile and desktop
+presets. Signed-in pages are not included because Lighthouse runs without a
+session.
+
+| Page | Mode | Performance | Accessibility | Best Practices | SEO |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `/` (homepage) | Mobile | 91 | 100 | 100 | 100 |
+| `/` (homepage) | Desktop | 100 | 100 | 100 | 100 |
+| `/login` | Mobile | 100 | 100 | 100 | 100 |
+| `/login` | Desktop | 100 | 100 | 100 | 100 |
+| `/profiles/{id}` (public profile) | Mobile | 100 | 100 | 100 | 100 |
+| `/profiles/{id}` (public profile) | Desktop | 100 | 100 | 100 | 100 |
+
+The first run scored the public profile **63 for SEO**. `robots.txt` contained
+`Disallow: /profile`, and because robots rules match prefixes, that also
+blocked every `/profiles/...` page from search engines. The rule is now
+`Disallow: /profile$`, and the score is 100.
+
+**TODO (after deployment):** re-run against the public URL. Hosting adds
+network latency, so expect lower Performance on mobile:
+
+```sh
+npx lighthouse https://<public-url>/ --only-categories=performance,accessibility,best-practices,seo
+```
 
 ## 3. Deployment frequency
 

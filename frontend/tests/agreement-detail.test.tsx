@@ -48,6 +48,15 @@ describe("AgreementDetail", () => {
     expect(await screen.findByText("Marked complete. You can now leave a review.")).toBeInTheDocument();
   });
 
+  it("moves keyboard focus to the next step instead of losing it", async () => {
+    completeAgreement.mockResolvedValue(undefined);
+    render(<AgreementDetail />);
+    fireEvent.click(screen.getByRole("button", { name: /mark complete/i }));
+    expect(screen.getByRole("button", { name: /confirm completion/i })).toHaveFocus();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.getByRole("button", { name: /mark complete/i })).toHaveFocus();
+  });
+
   it("shows the API error when completion fails", async () => {
     completeAgreement.mockRejectedValue(new Error("Agreement must be accepted first."));
     render(<AgreementDetail />);

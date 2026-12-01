@@ -3,6 +3,7 @@ User-agent: *
 Disallow: /dashboard
 Disallow: /agreements
 Disallow: /reviews
-Disallow: /profile
+# `$` ends the match so public pages under /profiles/ stay indexable.
+Disallow: /profile$
 Disallow: /settings
 Disallow: /api/

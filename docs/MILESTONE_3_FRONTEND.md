@@ -8,12 +8,12 @@ the API, database, containers, and CI pipeline are described in
 
 | Area | Change | Why it matters |
 | --- | --- | --- |
-| Automated tests | 82 Vitest unit/component tests and 26 Playwright runs (13 flows × desktop and mobile). Both run in CI on every pull request. | The frontend previously had no tests; the course requires automated testing on every PR. |
+| Automated tests | 83 Vitest unit/component tests (88% line coverage) and 30 Playwright runs: 13 flows on desktop and mobile, plus 4 keyboard-only checks on desktop. Both run in CI on every pull request. | The frontend previously had no tests; the course requires automated testing on every PR. |
 | Participant picker | Public profiles have **Start an agreement** and **Copy user ID**. The new-agreement form accepts `?participant=`, and shows who the ID belongs to (“✓ Inviting Bob Chen”) or that no member has it. | Removes the error-prone step of pasting a raw UUID with no confirmation. |
 | Return after login | Login and sign-up accept a same-site `?next=` path. Expired sessions and invite links from a signed-out visitor return to where they started. | The visitor's intent is not lost. Absolute and `//` URLs are rejected, so this is not an open redirect. |
 | Loading and error states | Skeleton placeholders while workspace data loads; an inline error with **Try again**; route-level `loading.tsx`, `error.tsx`, and a branded `not-found.tsx`. | Pages no longer flash half-loaded data (“Welcome back, .”) or go blank during navigation. |
 | Action feedback | Confirmations after accepting or completing an agreement; buttons show “Creating…” and are disabled while saving. | Users can see that their action worked, and can't double-submit. |
-| Accessibility | Fixed 11 text colors below WCAG AA contrast; made the scrolling agreements table keyboard-focusable; restored **Sign out** on phones. Automated axe scans now guard every main page. | See the accessibility section below. |
+| Accessibility | Fixed 11 text colors below WCAG AA contrast; made the scrolling agreements table keyboard-focusable; restored **Sign out** on phones; keyboard focus now moves to the next step after accept, mark complete, and cancel instead of falling back to the top of the page. Automated axe and keyboard checks now guard every main page. | See the accessibility section below. |
 | Metadata | Per-page titles (“Agreements \| TrustLayer”), Open Graph tags on public profiles, a TrustLayer icon instead of the default Next.js one, and `robots.txt` that keeps workspace pages out of search engines. | Clearer browser tabs and link previews; leftover starter assets removed. |
 | Deployment | `output: "standalone"` with a Docker runtime image that runs as the non-root `node` user; Node 22; a Content-Security-Policy header; Next.js upgraded from 16.3.6 to 16.4.6 for security fixes. | The image shrank from 1.32 GB to 447 MB; shipped dependencies have 0 known vulnerabilities; Node 20 reached end-of-life in April 2026. |
 
@@ -49,6 +49,7 @@ Each flow runs on a desktop Chrome viewport and a Pixel 7 viewport.
 | `invite.spec.ts` | Invite link pre-fills and names the participant; a signed-out visitor returns to the invite after sign-up; unknown ID flagged; branded 404 |
 | `public.spec.ts` | Homepage loads; unknown profile returns 404 |
 | `accessibility.spec.ts` | Axe WCAG 2.1 A/AA scan of 4 public and 7 signed-in pages |
+| `keyboard.spec.ts` (desktop) | Skip link; visible focus on every stop; the whole agreement flow and star rating using only the keyboard; focus moves to the next step; reflow at 200% zoom |
 
 ## Accessibility
 
@@ -59,15 +60,33 @@ at both viewport sizes. Before the fixes, the scan found 11 failing text colors
 (contrast ratios from 2.37 to 4.35, against a required 4.5) and one scrollable
 region that keyboard users could not reach.
 
-**Manual keyboard checklist.** Jailin should complete this before the demo;
-automated tools catch only part of accessibility problems.
+**Keyboard checklist.** Checked on November 30, 2026 against the production
+build. Every item except the screen-reader one is now an automated test in
+`e2e/keyboard.spec.ts`, so it is re-checked on every PR.
 
-- [ ] Tab from the top of each page: the skip link appears first and jumps to the main content.
-- [ ] Every link, button, and form field can be reached and used with Tab, Shift+Tab, Enter, and Space.
-- [ ] Focus is always visible (orange outline).
-- [ ] The rating stars on the review form work with the arrow keys.
-- [ ] Error and confirmation messages are announced by VoiceOver (macOS: Cmd+F5).
-- [ ] Pages work at 200% browser zoom without content being cut off.
+- [x] **Skip link first.** The first Tab on `/login`, `/signup`, and the
+  workspace lands on the skip link, and Enter jumps to the main content.
+- [x] **Everything works by keyboard.** Sign-up, creating an agreement,
+  accepting, marking complete (including Cancel), the star rating, and
+  submitting a review were all completed with only Tab, typing, Enter, Space,
+  and the arrow keys.
+- [x] **Focus is always visible.** Every Tab stop on `/login`, `/dashboard`,
+  `/agreements`, `/agreements/new`, and `/settings` shows an outline.
+- [x] **Rating stars use the arrow keys.** They are a native radio group:
+  Space selects a star and the arrow keys change the rating.
+- [x] **Reflows at 200% zoom.** Eight pages were checked at 640 × 400 CSS
+  pixels (a 1280 × 800 window at 200%) with no sideways scrolling.
+- [ ] **Screen-reader announcements.** Errors use `role="alert"` and
+  confirmations use `role="status"` live regions (verified by the tests), but
+  a person still needs to listen with VoiceOver (macOS: Cmd+F5) once before
+  the demo.
+
+**Found and fixed by this check:** after pressing **Accept agreement** or
+**Mark complete**, the button disappeared and keyboard focus fell back to the
+top of the page, so screen-reader users lost their place (WCAG 2.4.3, focus
+order). Focus now moves to the next control: **Mark complete**, then
+**Confirm completion**, then back to **Mark complete** on Cancel, then
+**Write a review**.
 
 ## Screenshots
 
@@ -108,14 +127,16 @@ public profile with the invite button, and the pre-filled invite form.
   carry `?next=`.
 - Without a Solana Devnet signer, new reviews show verification as **Failed**;
   this is expected behavior, not a frontend error.
-- Lighthouse scores still need to be recorded against the public URL once the
-  app is deployed.
+- Lighthouse scores were measured on a local production build (see the
+  [metrics report](MILESTONE_3_METRICS.md#lighthouse)); they still need to be
+  re-measured on the public URL after deployment.
 
-## Contribution statement (draft — Jailin to edit)
+## Contribution statement
 
-> Jailin West owned the TrustLayer frontend and UI/UX across all milestones.
-> In Milestone 3 Jailin added the frontend unit and end-to-end test suites and
-> their CI jobs, built the participant invite flow, added loading, error, and
-> not-found states, fixed accessibility and mobile issues, prepared the
-> frontend for standalone container deployment, and documented the work,
-> including the disclosed AI-assisted workflow.
+Jailin West owned the TrustLayer frontend and UI/UX in every milestone. In
+Milestone 3, Jailin added the frontend unit and end-to-end test suites and
+their CI jobs, built the agreement invite flow, and added loading, error, and
+not-found states. Jailin also fixed the accessibility, keyboard-focus, and
+mobile issues those tests uncovered, patched a critical Next.js vulnerability
+and prepared the frontend for standalone container deployment, and wrote the
+frontend report, metrics, AI-workflow disclosure, and retrospective.
