@@ -25,9 +25,30 @@ login and logout, and loads public profiles on the server. So:
   the critical path, but the API requires a correct value at startup.
 - The session cookie is `Secure` in production, which works on Vercel's HTTPS.
 
+## Deployment order
+
+Each side needs one value from the other, so deploy in this order:
+
+1. **Jeremiah** deploys the API on Render first, with `FRONTEND_ORIGIN` set to
+   a placeholder such as `https://placeholder.vercel.app`. The API won't start
+   without a valid value, and the browser never calls it directly, so a
+   placeholder is fine for now.
+2. **Jeremiah** sends Jailin the API URL (`https://<service>.onrender.com`).
+3. **Jailin** sets `TRUSTLAYER_API_URL` on Vercel, deploys, and sends
+   Jeremiah the Vercel URL.
+4. **Jeremiah** sets `FRONTEND_ORIGIN` to the real Vercel URL and redeploys.
+5. **Both** run the smoke test through the Vercel URL.
+
 ## One-time setup (Jailin)
 
-You need a Vercel account linked to GitHub, and Jeremiah's Render API URL.
+**What you need before starting:**
+
+- A Vercel account linked to your GitHub account.
+- Access to `JTanner04/trustlayer` for Vercel. Jeremiah owns the repo, so he
+  may need to approve the Vercel GitHub app.
+- **Jeremiah's Render API URL**, for `TRUSTLAYER_API_URL` (step 2 of the
+  deployment order).
+- Recommended: the latest frontend changes merged to `main` with CI passing.
 
 1. In Vercel, choose **Add New → Project** and import `JTanner04/trustlayer`.
    Vercel will ask for access to the repository. Jeremiah owns it, so he may

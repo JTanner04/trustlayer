@@ -20,6 +20,30 @@ Only the Next.js server calls the API; the browser never does. The API must
 be reachable at a public HTTPS URL, which Render provides as
 `https://<service>.onrender.com`.
 
+## What you need before starting
+
+- A Render account linked to GitHub, with access to `JTanner04/trustlayer`.
+- The Dockerfile fix in the next section, merged to `main`. Render builds
+  from `main`.
+- A value for `FRONTEND_ORIGIN`. Use a placeholder for the first deploy, then
+  Jailin's Vercel URL (see the deployment order below).
+- Optional: a funded **Devnet-only** Solana keypair, only if you want live
+  verification records.
+
+## Deployment order
+
+Each side needs one value from the other, so deploy in this order:
+
+1. **Jeremiah** deploys the API on Render first, with `FRONTEND_ORIGIN` set to
+   a placeholder such as `https://placeholder.vercel.app`. The API won't start
+   without a valid value, and the browser never calls it directly, so a
+   placeholder is fine for now.
+2. **Jeremiah** sends Jailin the API URL (`https://<service>.onrender.com`).
+3. **Jailin** sets `TRUSTLAYER_API_URL` on Vercel, deploys, and sends
+   Jeremiah the Vercel URL.
+4. **Jeremiah** sets `FRONTEND_ORIGIN` to the real Vercel URL and redeploys.
+5. **Both** run the smoke test through the Vercel URL.
+
 ## Fix before the first deploy: the Docker build is broken
 
 `axum-api/Dockerfile` pins `rust:1.85-bookworm`, but the locked dependencies
@@ -111,7 +135,7 @@ read a `.env` file, so set every value in Render's environment settings.
    | --- | --- |
    | `DATABASE_URL` | The **Internal Database URL** from step 1 |
    | `JWT_SECRET` | Click **Generate**, or paste the output of `openssl rand -hex 32` |
-   | `FRONTEND_ORIGIN` | Jailin's Vercel production URL, e.g. `https://<project>.vercel.app`, with **no trailing slash** |
+   | `FRONTEND_ORIGIN` | First deploy: `https://placeholder.vercel.app`. Then Jailin's Vercel production URL, e.g. `https://<project>.vercel.app`, with **no trailing slash** |
 
 4. Click **Create Web Service**. The first Docker build compiles the Rust API
    with its Solana dependencies and takes several minutes. Later builds are
