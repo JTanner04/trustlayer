@@ -8,6 +8,8 @@ All notable TrustLayer changes are documented here.
 
 - Vercel frontend deployment guide (frontend on Vercel, API on Render), with
   setup, continuous deployment, smoke test, rollback, and handoff steps.
+- Render backend deployment guide: PostgreSQL and Docker web-service setup,
+  environment variables, optional Devnet signer, migrations, CD, and smoke test.
 - Frontend unit and component test suite (Vitest + React Testing Library) with
   coverage floors enforced in CI.
 - Playwright end-to-end tests for sign-up/login, the full agreement and review

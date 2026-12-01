@@ -111,6 +111,8 @@ E2E_BASE_URL=https://<project>.vercel.app npm run test:e2e
 
 ## Handoff to Jeremiah (Render side)
 
+The full backend steps are in [BACKEND_DEPLOYMENT_RENDER.md](BACKEND_DEPLOYMENT_RENDER.md).
+
 - Set `FRONTEND_ORIGIN` to the exact Vercel production URL (`https://…`, no
   trailing slash), and update it if a custom domain is added.
 - Send Jailin the Render API's public URL for `TRUSTLAYER_API_URL`.
