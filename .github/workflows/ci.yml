@@ -9,6 +9,14 @@ permissions:
   contents: read
 
 jobs:
+  api-container:
+    name: API Docker build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the Render API image
+        run: docker build --tag trustlayer-api:ci ./axum-api
+
   backend:
     name: Backend tests and API flow
     runs-on: ubuntu-latest

@@ -42,13 +42,13 @@ settings, never in Git:
 | `JWT_SECRET` | Required | No | Random, private, at least 32 characters. |
 | `FRONTEND_ORIGIN` | Required | No | Exact public frontend origin, such as `https://app.example.edu`. |
 | `PORT` | Usually provided | No | Hosting provider's API listen port. |
-| `TRUSTLAYER_API_URL` | No | Required | Internal API URL reachable from the Next.js server. |
+| `TRUSTLAYER_API_URL` | No | Required | Render's public HTTPS API URL, set in Vercel; for example `https://trustlayer-api.onrender.com`. |
 | `SOLANA_RPC_URL` | Optional | No | Devnet RPC endpoint. |
 | `SOLANA_KEYPAIR_PATH` | Optional | No | Securely mounted path to a Devnet-only signer; never commit the keypair. |
 
 For a public deployment, update `FRONTEND_ORIGIN` to the final HTTPS frontend
-URL before starting the API. Confirm the frontend proxy can reach its internal
-`TRUSTLAYER_API_URL`, then verify `/health`, registration, login, an agreement,
+URL before starting the API. Set Vercel's `TRUSTLAYER_API_URL` to the Render
+public HTTPS API URL, then verify `/health`, registration, login, an agreement,
 and a review from the public URL.
 
 ## CI and continuous delivery
@@ -58,40 +58,47 @@ pull request and push to `main`:
 
 1. Rust formatting, six unit tests, and Clippy with warnings denied.
 2. A PostgreSQL-backed API integration flow that must print ten `PASS` lines.
-3. Frontend ESLint, TypeScript checking, and a production build.
+3. Frontend ESLint, TypeScript checking, a production build, and a production
+   dependency audit.
+4. A Docker build of `axum-api`, using the same Dockerfile that Render uses.
 
 Treat a green CI run and peer review as required before merging a deployment
 branch to `main`.
 
-Pushing an annotated `v*` release tag starts
+Render is the production CD system: it builds the API from `main` and deploys
+each commit when **Auto-Deploy on commit** is enabled. See
+[the Render deployment guide](BACKEND_DEPLOYMENT_RENDER.md) for the exact
+service, PostgreSQL, environment-variable, smoke-test, and rollback steps.
+
+Pushing an annotated `v*` release tag also starts
 [`release-containers.yml`](../.github/workflows/release-containers.yml). It
 runs the Rust formatting/tests/Clippy and frontend lint/type/coverage/build
 checks again, then builds and publishes immutable tag-named images plus the
-current `latest` images to GitHub Container Registry:
+current `latest` images to GitHub Container Registry as optional release
+artifacts:
 
 - `ghcr.io/jtanner04/trustlayer-api:<tag>`
 - `ghcr.io/jtanner04/trustlayer-frontend:<tag>`
 
 Enable **Read and write permissions** for GitHub Actions in the repository's
-Actions settings before pushing the first release tag. The hosting platform
-should deploy the tag-specific image, never `latest`, so rollback is simply a
-redeploy of a previously published tag. This intentionally separates artifact
-publication from cloud deployment: the host credentials stay in the hosting
-account rather than in GitHub Actions.
+Actions settings before pushing the first release tag. Render does not consume
+these images in the current setup; it builds from `main`. Use Render deploy
+history to roll back the live API. The image artifacts provide a reproducible
+release record but are not counted as public deployments.
 
-After the team connects a hosting provider, update this section with the public
-URL, provider/service names, deploy-workflow filename, and the date of the
-first successful production deploy. At that point, change the metrics report
-from `0 recorded successful public deployments` and record only successful
-deployments to `main`; image publication alone is not a public deployment.
+After the team connects Render, update this section with the public API URL,
+Render service name, and the date of the first successful production deploy.
+At that point, change the metrics report from `0 recorded successful public
+deployments` and record only successful Render deployments to `main`; image
+publication alone is not a public deployment.
 
 ## Frontend deployment contract
 
 The standalone frontend image runs `node server.js` as the non-root `node`
-user on port 3000. Set `TRUSTLAYER_API_URL` to the API's **internal** address
-that the Next.js server can reach, such as `http://trustlayer-api:3001` on a
-container network. It must not be a browser-only localhost address in a public
-deployment.
+user on port 3000. For the Vercel/Render deployment, set Vercel's
+`TRUSTLAYER_API_URL` to the API's public Render HTTPS URL, such as
+`https://trustlayer-api.onrender.com`. Do not use a localhost or private
+container-network address; Vercel's server must be able to reach it over HTTPS.
 
 Set the API's `FRONTEND_ORIGIN` to the exact public frontend URL, including
 scheme and no trailing slash, for example `https://trustlayer.example.edu`.
@@ -116,7 +123,7 @@ changes. Verify it with `npm ci`, `npm audit --omit=dev`, `npm run typecheck`,
 | A secret or Devnet keypair is exposed | Low | Critical | Keep secrets in host settings; `.env` and keypair patterns are ignored; use a Devnet-only signer mounted outside Git; rotate any exposed secret immediately. | Jeremiah |
 | CORS blocks the production frontend or permits an untrusted origin | Medium | High | Set `FRONTEND_ORIGIN` exactly to the HTTPS public frontend URL and smoke-test login plus authenticated API calls after every domain change. | Jeremiah |
 | Solana Devnet/RPC is unavailable | Medium | Medium | Verification failures are recorded visibly; core agreements and reviews still work; retry with a funded Devnet-only signer during demonstrations. | Jeremiah |
-| A bad release image reaches production | Low | High | CI runs tests before merge; release tags publish immutable images; deploy explicit tags and roll back by redeploying a prior tag. | Jeremiah |
+| A bad API deploy reaches production | Low | High | CI runs tests and a Docker build before merge; Render deploy history can roll back to the prior healthy deploy. | Jeremiah |
 
 ## Backend maintenance plan
 
@@ -125,14 +132,15 @@ changes. Verify it with `npm ci`, `npm audit --omit=dev`, `npm run typecheck`,
 - **Before each release:** run `cargo fmt --check`, `cargo test --locked`,
   `cargo clippy --locked -- -D warnings`, and `bash scripts/coverage.sh` on
   macOS; check `npm audit --omit=dev` for the frontend.
-- **Monthly:** review host logs, database backup/restore status, dependency
-  updates, GitHub Actions image retention, and Devnet signer balance.
+- **Monthly:** review Render logs and deploy history, database backup/restore
+  status, dependency updates, GitHub Actions image retention, and Devnet signer
+  balance.
 - **Schema changes:** add an additive migration, test it against a database
   copy, document rollback behavior, then take a backup before production
   migration.
 - **Incidents:** rotate `JWT_SECRET` and any database/Solana credential that
-  could be exposed; redeploy a known-good immutable image tag if a release
-  regresses.
+  could be exposed; use Render deploy history to roll back a regressing API
+  release.
 
 ## Release checklist
 
@@ -141,7 +149,7 @@ changes. Verify it with `npm ci`, `npm audit --omit=dev`, `npm run typecheck`,
 3. Set production secrets and the exact public `FRONTEND_ORIGIN` at the host.
 4. Smoke-test `/health` and `/ready`, sign-up/login, agreement acceptance/completion, review,
    public profile, and verification status through the public URL.
-5. Update `CHANGELOG.md`, create the final annotated `v1.0.0` tag, and push it.
+5. Update `CHANGELOG.md`, create the final annotated `v1.0` tag, and push it.
 6. Record the public URL and release commit in the final report/demo.
 
 ## Solana operational note

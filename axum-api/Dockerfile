@@ -1,6 +1,6 @@
 # Build the Rust API once, then copy only the release binary into the runtime
 # image. Database migrations are embedded by sqlx and run on application start.
-FROM rust:1.85-bookworm AS builder
+FROM rust:1.98-bookworm AS builder
 WORKDIR /app
 COPY Cargo.toml Cargo.lock ./
 COPY src ./src
