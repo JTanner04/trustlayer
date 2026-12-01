@@ -69,7 +69,8 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run lint
-      - run: npx tsc --noEmit
+      - name: Type check (generates Next route types first)
+        run: npm run typecheck
       - name: Unit and component tests with coverage
         run: npm run test:coverage
       - name: Upload coverage report
