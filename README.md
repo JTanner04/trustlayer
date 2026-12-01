@@ -20,7 +20,7 @@ verification digest for each review on Solana Devnet.
 
 ### Prerequisites
 
-- Node.js 20 or later and npm
+- Node.js 22 or later and npm
 - Rust stable toolchain
 - PostgreSQL 15 or later
 - Optional: Solana CLI and a funded Devnet keypair for live verification records
@@ -82,6 +82,31 @@ Open `http://localhost:3000`, create an account, and log in. The frontend uses
 `http://127.0.0.1:3001` by default. If your API uses another address, copy
 `frontend/.env.example` to the ignored `frontend/.env.local` and set
 `TRUSTLAYER_API_URL` there before starting Next.js.
+
+### Run the frontend tests
+
+Unit and component tests (Vitest + React Testing Library) need no servers:
+
+```sh
+cd frontend
+npm test                # run once
+npm run test:coverage   # run with a coverage report in frontend/coverage/
+```
+
+End-to-end tests (Playwright) drive the real app on a desktop and a phone-sized
+viewport. Start the API against a **disposable** database first (each run signs
+up new test users), build the frontend, then run:
+
+```sh
+cd frontend
+npx playwright install chromium   # first time only
+npm run build
+npm run test:e2e                  # starts `next start` automatically
+```
+
+Set `E2E_BASE_URL` to run the same suite against a deployed site instead.
+CI runs lint, type checking, unit tests with coverage, the production build,
+and the end-to-end suite on every pull request.
 
 ### Optional: enable Devnet verification
 
