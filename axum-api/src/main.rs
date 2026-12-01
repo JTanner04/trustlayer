@@ -344,13 +344,16 @@ async fn main() {
         .layer(middleware::map_response(security_headers))
         .layer(cors_layer())
         .layer(TraceLayer::new_for_http());
-    let addr = SocketAddr::from((
-        [127, 0, 0, 1],
-        env::var("PORT")
-            .ok()
-            .and_then(|v| v.parse().ok())
-            .unwrap_or(3001),
-    ));
+    // Bind to all interfaces by default so the same binary works in Docker and
+    // on a hosted platform. Set HOST=127.0.0.1 for a loopback-only local server.
+    let host = env::var("HOST").unwrap_or_else(|_| "0.0.0.0".into());
+    let port = env::var("PORT")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(3001);
+    let addr: SocketAddr = format!("{host}:{port}")
+        .parse()
+        .expect("HOST must be a valid IP address used with PORT");
     tracing::info!(%addr, "TrustLayer API listening");
     axum::serve(tokio::net::TcpListener::bind(addr).await.unwrap(), app)
         .await

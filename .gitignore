@@ -1,7 +1,7 @@
 # Local environment and secrets
-.env
 .env.local
 .env.*.local
+.env
 
 # Private signing material (keep wallet files outside this repository)
 *.key

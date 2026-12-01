@@ -1,0 +1,46 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: trustlayer
+      POSTGRES_USER: trustlayer
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U trustlayer -d trustlayer"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: ./axum-api
+    environment:
+      DATABASE_URL: postgres://trustlayer:${POSTGRES_PASSWORD}@db:5432/trustlayer
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:3000}
+      # Add SOLANA_RPC_URL and SOLANA_KEYPAIR_PATH only when using a securely
+      # mounted Devnet-only signer. They are intentionally not enabled here.
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3001:3001"
+    healthcheck:
+      test: ["CMD-SHELL", "[ \"$(wget -qO- http://127.0.0.1:3001/health)\" = '{\"status\":\"ok\"}' ]"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  frontend:
+    build: ./frontend
+    environment:
+      TRUSTLAYER_API_URL: http://api:3001
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+
+volumes:
+  postgres-data:

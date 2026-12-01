@@ -98,6 +98,22 @@ Without these Solana variables, all account, profile, agreement, and review
 features work; review verification will be marked `failed` because no on-chain
 signer is configured.
 
+## Run the containerized stack
+
+For a production-shaped local environment with PostgreSQL, the API, and the
+frontend in containers, install Docker Compose and run:
+
+```sh
+cp .env.docker.example .env
+# Edit .env and replace both placeholder secrets first.
+docker compose up --build
+```
+
+Open `http://localhost:3000`. The API is available at
+`http://localhost:3001/health`; its migrations run automatically after the
+database is healthy. See the [Milestone 3 deployment guide](docs/MILESTONE_3_DEPLOYMENT.md)
+for service configuration, CI, deployment variables, and release steps.
+
 ## Project layout
 
 ```text
