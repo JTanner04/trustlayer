@@ -190,8 +190,4 @@ section 4.5.
   headers, automated backend tests, coverage tooling, and the API integration
   flow. Also reviewed Jailin's Milestone 2 changes and documented the resulting
   findings in Review B.
-- **Jailin West:** Built the Milestone 2 frontend changes, including sending
-  signed-out and expired sessions from workspace pages back to login, and wrote
-  the demo-account seed script. Also reviewed Jeremiah's backend hardening
-  (Review A), ran and recorded the desktop, tablet, and mobile cross-viewport
-  checks with screenshots, and drafted this report.
+- **Jailin West:** **[add 1–2 sentences]**
