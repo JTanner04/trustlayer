@@ -91,7 +91,7 @@ These requirements come from `axum-api/src/main.rs`:
 | `PORT` | Render sets it automatically; the API reads it. It defaults to 3001 when unset. |
 | `HOST` | Defaults to `0.0.0.0`, which Render requires. Don't change it. |
 | Migrations | Run automatically on every start (`sqlx::migrate!`). There's no separate step. |
-| Health check | `GET /health` returns `{"status":"ok"}`. |
+| Health checks | `GET /health` returns `{"status":"ok"}` when the process is up. `GET /ready` also runs a database query and returns 500 if PostgreSQL is unreachable. |
 
 Database TLS is supported: sqlx is built with rustls. The API does **not**
 read a `.env` file, so set every value in Render's environment settings.
@@ -126,7 +126,7 @@ read a `.env` file, so set every value in Render's environment settings.
    | **Runtime** | **Docker** |
    | **Root Directory** | **`axum-api`** |
    | Dockerfile Path | `./Dockerfile` (relative to the root directory) |
-   | **Health Check Path** | **`/health`** |
+   | **Health Check Path** | **`/ready`** (checks the database too; `/health` also works) |
    | Auto-Deploy | **On commit** (this is the backend's CD) |
 
 3. Add these environment variables:
@@ -141,7 +141,8 @@ read a `.env` file, so set every value in Render's environment settings.
    with its Solana dependencies and takes several minutes. Later builds are
    faster.
 5. When the service shows **Live**, open
-   `https://<service>.onrender.com/health` and confirm `{"status":"ok"}`.
+   `https://<service>.onrender.com/health` and `/ready`, and confirm both return
+   `{"status":"ok"}`.
 6. Send Jailin the service URL for Vercel's `TRUSTLAYER_API_URL`.
 
 ### 3. Optional: Solana Devnet verification
@@ -185,8 +186,8 @@ database if you're fine with anyone logging in as the demo users.
 - Render rebuilds and redeploys the API on every push to `main`, after a pull
   request merges. With branch protection on `main`, only commits that passed
   CI get deployed.
-- Render's health check on `/health` waits for the new version to respond
-  before switching traffic. A deploy that can't start, for example because of a
+- Render's health check on `/ready` waits for the new version to respond, with
+  a working database connection, before switching traffic. A deploy that can't start, for example because of a
   bad `DATABASE_URL` or a short `JWT_SECRET`, fails and the previous version
   keeps running.
 - **Deployment frequency (for the metrics report):** count production deploys
@@ -211,6 +212,7 @@ database if you're fine with anyone logging in as the demo users.
 ```sh
 API=https://<service>.onrender.com
 curl -s $API/health                                   # {"status":"ok"}
+curl -s $API/ready                                    # {"status":"ok"} (database reachable)
 curl -sI $API/health | grep -i content-security       # security headers present
 curl -s -D - -o /dev/null -H "Origin: https://evil.example" $API/health | grep -i access-control-allow-origin
 # The last line should show only the Vercel origin, never evil.example.
@@ -242,7 +244,7 @@ Vercel URL.
 - [ ] `JWT_SECRET` generated (32+ characters).
 - [ ] `FRONTEND_ORIGIN` set to the Vercel production URL; the API is
       redeployed if the URL changes.
-- [ ] `/health` returns `{"status":"ok"}` at the public URL.
+- [ ] `/health` and `/ready` return `{"status":"ok"}` at the public URL.
 - [ ] API URL sent to Jailin for `TRUSTLAYER_API_URL` on Vercel.
 - [ ] Auto-Deploy on commit is enabled for `main`.
 - [ ] (Optional) Devnet signer added as a Secret File.

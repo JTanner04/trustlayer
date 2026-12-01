@@ -41,9 +41,10 @@ integration script.
 | Known vulnerabilities in dev-only tooling | 8 (7 moderate, 1 high), all from `minimatch` in the typescript-eslint lint toolchain; none ship in the app | `npm audit` |
 | E2E stability | 52 / 52 passing when the suite was repeated twice (`--repeat-each=2`); the keyboard spec passed 12 / 12 over 3 repeats | `npx playwright test --repeat-each=N` |
 | Frontend production image size | **447 MB**, down from 1.32 GB (−66%) after switching to standalone output | `docker images` |
+| Rust Clippy | **0 warnings** | `cargo clippy --locked -- -D warnings` completed November 30, 2026 |
 
-**TODO (team):** add Clippy's warning count (expected 0, because CI denies
-warnings).
+**Rust Clippy:** **0 warnings** from `cargo clippy --locked -- -D warnings`
+on November 30, 2026.
 
 ### Lighthouse
 
@@ -76,8 +77,13 @@ npx lighthouse https://<public-url>/ --only-categories=performance,accessibility
 ## 3. Deployment frequency
 
 Hosting: the frontend is on **Vercel** (auto-deploys `main`) and the API is on
-**Render**. Count each separately. Vercel records every deployment as a GitHub
-Deployment (see [FRONTEND_DEPLOYMENT_VERCEL.md](FRONTEND_DEPLOYMENT_VERCEL.md#continuous-deployment)):
+**Render**. Neither was connected as of November 30, 2026, so there were **0
+recorded successful public deployments** on that date. Don't count CI runs or
+container image publications as public deployments.
+
+Once they're live, count each host separately. Vercel records every deployment
+as a GitHub Deployment (see
+[FRONTEND_DEPLOYMENT_VERCEL.md](FRONTEND_DEPLOYMENT_VERCEL.md#continuous-deployment)):
 
 ```sh
 gh api "repos/JTanner04/trustlayer/deployments?environment=Production&per_page=100" --jq 'length'
@@ -85,9 +91,8 @@ gh api "repos/JTanner04/trustlayer/deployments?environment=Production&per_page=1
 
 For Render deploys, use the Render dashboard's deploy history (Jeremiah).
 
-**TODO (team), once CD is running.** If you use a GitHub Actions deploy
-workflow instead, count it like this, so the number comes from records rather
-than memory:
+If a GitHub Actions deploy workflow is used instead, measure it from workflow
+records rather than memory:
 
 ```sh
 # Production deployments = successful runs of the deploy workflow on main
@@ -96,9 +101,9 @@ gh run list --workflow <deploy-workflow>.yml --branch main --status success --li
 ```
 
 Report deployments per week from the first deploy to the `v1.0` tag, and list
-the dates in a small table. Until CD exists, the closest substitute is merges
-to `main` per week (`git log --merges --since=<date> main`). Label it clearly
-as merges, not deployments.
+the dates in a small table. Until the live hook exists, the closest substitute
+is merges to `main` per week (`git log --merges --since=<date> main`). Label it
+clearly as merges, not deployments.
 
 ## 4. Delivery activity (context)
 
