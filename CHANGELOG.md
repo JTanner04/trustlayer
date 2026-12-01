@@ -6,6 +6,10 @@ All notable TrustLayer changes are documented here.
 
 ### Added
 
+- Vercel frontend deployment guide (frontend on Vercel, API on Render), with
+  setup, continuous deployment, smoke test, rollback, and handoff steps.
+- Render backend deployment guide: PostgreSQL and Docker web-service setup,
+  environment variables, optional Devnet signer, migrations, CD, and smoke test.
 - Frontend unit and component test suite (Vitest + React Testing Library) with
   coverage floors enforced in CI.
 - Playwright end-to-end tests for sign-up/login, the full agreement and review
@@ -27,7 +31,7 @@ All notable TrustLayer changes are documented here.
 
 ### Changed
 
-- Frontend now targets Node.js 22 (CI and Docker image).
+- Frontend now targets Node.js 22 (CI, Docker image, and `engines` for Vercel).
 - Frontend Docker image uses Next.js standalone output and runs as a non-root user;
   `npm run start` runs the same standalone server.
 - Added `npm run typecheck` (`next typegen && tsc`) and used it in CI.

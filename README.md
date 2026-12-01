@@ -139,6 +139,20 @@ Open `http://localhost:3000`. The API is available at
 database is healthy. See the [Milestone 3 deployment guide](docs/MILESTONE_3_DEPLOYMENT.md)
 for service configuration, CI, deployment variables, and release steps.
 
+## Live deployment
+
+| Part | Host | URL |
+| --- | --- | --- |
+| Frontend | Vercel | **TODO:** `https://<project>.vercel.app` |
+| API | Render | **TODO:** `https://<service>.onrender.com/health` |
+
+Merges to `main` deploy both automatically. See the
+[Vercel frontend deployment guide](docs/FRONTEND_DEPLOYMENT_VERCEL.md), the
+[Render backend deployment guide](docs/BACKEND_DEPLOYMENT_RENDER.md), and the
+[Milestone 3 deployment guide](docs/MILESTONE_3_DEPLOYMENT.md). The free Render
+tier sleeps when idle, so the first request after a pause can take up to a
+minute.
+
 ## Inviting someone to an agreement
 
 Every member has a public profile at `/profiles/{userId}`. Share that link, and

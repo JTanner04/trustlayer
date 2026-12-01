@@ -76,12 +76,22 @@ npx lighthouse https://<public-url>/ --only-categories=performance,accessibility
 
 ## 3. Deployment frequency
 
-The release container workflow is in place, but no hosting provider has been
-connected yet. Therefore there are **0 recorded successful public deployments**
-as of November 30, 2026. Do not count CI runs or container image publications
-as public deployments.
+Hosting: the frontend is on **Vercel** (auto-deploys `main`) and the API is on
+**Render**. Neither was connected as of November 30, 2026, so there were **0
+recorded successful public deployments** on that date. Don't count CI runs or
+container image publications as public deployments.
 
-Once the hosting CD hook is live, measure deployment frequency from workflow
+Once they're live, count each host separately. Vercel records every deployment
+as a GitHub Deployment (see
+[FRONTEND_DEPLOYMENT_VERCEL.md](FRONTEND_DEPLOYMENT_VERCEL.md#continuous-deployment)):
+
+```sh
+gh api "repos/JTanner04/trustlayer/deployments?environment=Production&per_page=100" --jq 'length'
+```
+
+For Render deploys, use the Render dashboard's deploy history (Jeremiah).
+
+If a GitHub Actions deploy workflow is used instead, measure it from workflow
 records rather than memory:
 
 ```sh

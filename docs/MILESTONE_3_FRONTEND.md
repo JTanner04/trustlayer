@@ -100,7 +100,9 @@ public profile with the invite button, and the pre-filled invite form.
 | Risk | Likelihood | Impact | Mitigation | Owner |
 | --- | --- | --- | --- | --- |
 | A UI change breaks a core flow without anyone noticing | Medium | High | The E2E suite runs on every PR; CI must pass before merging | Jailin |
-| Frontend can't reach the API after deployment (wrong `TRUSTLAYER_API_URL`) | Medium | High | Error state with retry instead of a blank page; deployment smoke checklist; `E2E_BASE_URL` run against the live site | Jailin + Jeremiah |
+| Frontend can't reach the API after deployment (wrong `TRUSTLAYER_API_URL`) | Medium | High | Error state with retry instead of a blank page; deployment smoke checklist in [FRONTEND_DEPLOYMENT_VERCEL.md](FRONTEND_DEPLOYMENT_VERCEL.md); `E2E_BASE_URL` run against the live site | Jailin + Jeremiah |
+| Render free-tier cold start (30–60 s) makes the first load after idle fail on Vercel | High | Medium | Error page with **Try again**; wake `/health` before demos; Jeremiah to consider a paid instance or keep-warm ping | Jeremiah (Render), Jailin (UI) |
+| Vercel preview deployments write to the production database | Medium | Low | Avoid creating real-looking data on previews; point Preview `TRUSTLAYER_API_URL` at a staging API if one is added | Jailin |
 | A future change reintroduces contrast or keyboard problems | Medium | Medium | Axe scan in CI fails the PR | Jailin |
 | The CSP blocks a new third-party script or image host | Low | Medium | The policy is in one place, `next.config.ts`; E2E runs against the production build with the CSP applied | Jailin |
 | A dependency vulnerability in the Next.js/React stack | Medium | Medium | Pinned versions in `package-lock.json`; run `npm audit` and update before each release | Jailin |
