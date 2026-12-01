@@ -78,9 +78,44 @@ for their own area; the team section is written together.
 
 ## Backend, data, and deployment (Jeremiah Tanner)
 
-**TODO (Jeremiah):** what went well, what didn't, what you'd do differently.
-Areas to cover: the Axum API, PostgreSQL and migrations, Solana Devnet
-verification, containers, CI/CD, and the deployment.
+### What went well
+
+I owned the Rust/Axum backend architecture, PostgreSQL integration, the
+agreement and review workflow, and the privacy-preserving Solana Devnet
+verification path. Building the normal application workflow before enabling
+the optional blockchain signer kept the core MVP usable even when Devnet or a
+funded test wallet was unavailable. The backend's validation, JWT controls,
+restricted CORS, response headers, database migrations, and API integration
+test gave us a solid base before containerization.
+
+### What was challenging
+
+The project combined a new Rust stack, PostgreSQL lifecycle management, a
+separate Next.js frontend, and optional Solana RPC calls. The most difficult
+part was making those pieces reproducible for another computer while keeping
+keys and secrets out of Git. Database-dependent tests and coverage also take
+more setup than pure unit tests, which made it important to separate fast unit
+tests from an end-to-end API flow.
+
+### What I learned and would improve
+
+I learned to treat deployment as an application feature: bind to the hosting
+port, expose process and database-readiness endpoints, use immutable container
+images, require CI before releases, and document every environment variable.
+The Next.js security update also reinforced that dependency auditing belongs in
+CI, not only during release preparation. In a future version, I would extract
+database and Solana adapters from `main.rs` earlier, which would make unit
+coverage faster and let us raise the backend coverage target with meaningful
+mocks.
+
+### Next steps after the course
+
+I would connect the published release images to a managed PostgreSQL host,
+enable automated deploy hooks only after a staging smoke test, add monitored
+database backups and secret rotation, and revisit profile-name search after
+defining privacy and abuse-prevention rules. The current invite-link flow is a
+safer v1 alternative because it avoids making the public user directory
+searchable by default.
 
 ## Team (written together)
 

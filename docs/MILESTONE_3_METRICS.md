@@ -41,9 +41,10 @@ integration script.
 | Known vulnerabilities in dev-only tooling | 8 (7 moderate, 1 high), all from `minimatch` in the typescript-eslint lint toolchain; none ship in the app | `npm audit` |
 | E2E stability | 52 / 52 passing when the suite was repeated twice (`--repeat-each=2`); the keyboard spec passed 12 / 12 over 3 repeats | `npx playwright test --repeat-each=N` |
 | Frontend production image size | **447 MB**, down from 1.32 GB (−66%) after switching to standalone output | `docker images` |
+| Rust Clippy | **0 warnings** | `cargo clippy --locked -- -D warnings` completed November 30, 2026 |
 
-**TODO (team):** add Clippy's warning count (expected 0, because CI denies
-warnings).
+**Rust Clippy:** **0 warnings** from `cargo clippy --locked -- -D warnings`
+on November 30, 2026.
 
 ### Lighthouse
 
@@ -75,8 +76,13 @@ npx lighthouse https://<public-url>/ --only-categories=performance,accessibility
 
 ## 3. Deployment frequency
 
-**TODO (team), once CD is running.** Recommended way to measure it, so the
-number comes from records rather than memory:
+The release container workflow is in place, but no hosting provider has been
+connected yet. Therefore there are **0 recorded successful public deployments**
+as of November 30, 2026. Do not count CI runs or container image publications
+as public deployments.
+
+Once the hosting CD hook is live, measure deployment frequency from workflow
+records rather than memory:
 
 ```sh
 # Production deployments = successful runs of the deploy workflow on main
@@ -85,9 +91,9 @@ gh run list --workflow <deploy-workflow>.yml --branch main --status success --li
 ```
 
 Report deployments per week from the first deploy to the `v1.0` tag, and list
-the dates in a small table. Until CD exists, the closest substitute is merges
-to `main` per week (`git log --merges --since=<date> main`). Label it clearly
-as merges, not deployments.
+the dates in a small table. Until the live hook exists, the closest substitute
+is merges to `main` per week (`git log --merges --since=<date> main`). Label it
+clearly as merges, not deployments.
 
 ## 4. Delivery activity (context)
 
