@@ -329,6 +329,7 @@ async fn main() {
     };
     let app = Router::new()
         .route("/health", get(health))
+        .route("/ready", get(ready))
         .route("/auth/register", post(register))
         .route("/auth/login", post(login))
         .route("/me", get(me))
@@ -361,6 +362,16 @@ async fn main() {
 }
 async fn health() -> Json<Health> {
     Json(Health { status: "ok" })
+}
+
+// A load balancer can use this endpoint to avoid sending traffic to an API
+// process until its database connection is actually usable.
+async fn ready(State(s): State<AppState>) -> ApiResult<Json<Health>> {
+    sqlx::query_scalar::<_, i32>("SELECT 1")
+        .fetch_one(&s.db)
+        .await
+        .map_err(internal)?;
+    Ok(Json(Health { status: "ok" }))
 }
 
 async fn register(
