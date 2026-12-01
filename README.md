@@ -101,7 +101,7 @@ up new test users), build the frontend, then run:
 cd frontend
 npx playwright install chromium   # first time only
 npm run build
-npm run test:e2e                  # starts `next start` automatically
+npm run test:e2e                  # starts the production server automatically
 ```
 
 Set `E2E_BASE_URL` to run the same suite against a deployed site instead.
@@ -139,6 +139,22 @@ Open `http://localhost:3000`. The API is available at
 database is healthy. See the [Milestone 3 deployment guide](docs/MILESTONE_3_DEPLOYMENT.md)
 for service configuration, CI, deployment variables, and release steps.
 
+## Inviting someone to an agreement
+
+Every member has a public profile at `/profiles/{userId}`. Share that link, and
+the other person can choose **Start an agreement** to open the agreement form
+with your ID already filled in. You can also copy your user ID from **Profile
+settings**. The form confirms whose ID you entered before you create the
+agreement.
+
+## Known limitations
+
+- Members are found by user ID or invite link; there is no name search yet.
+- Without a Solana Devnet signer (`SOLANA_KEYPAIR_PATH`), new reviews show
+  verification as **Failed**. Everything else works.
+- See the [frontend report](docs/MILESTONE_3_FRONTEND.md#known-limitations)
+  for the full list.
+
 ## Project layout
 
 ```text
@@ -155,6 +171,9 @@ for component-specific details. The [Milestone 1 report source](docs/MILESTONE_1
 contains requirements, architecture, TA verification steps, and the submission checklist.
 The [Milestone 2 test and security report](docs/MILESTONE_2_TEST_AND_SECURITY.md)
 documents the test plan, threat model, OWASP assessment, and hardening work.
+For Milestone 3, see the [frontend report](docs/MILESTONE_3_FRONTEND.md) (tests,
+accessibility, risks, known limitations), the [metrics report](docs/MILESTONE_3_METRICS.md),
+and the [AI-assisted workflow disclosure](docs/AI_ASSISTED_WORKFLOW.md).
 See the [changelog](CHANGELOG.md) for release history and the
 [development workflow](docs/DEVELOPMENT_WORKFLOW.md) for branch, commit, and
 review conventions.

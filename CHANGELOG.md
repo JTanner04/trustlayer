@@ -12,16 +12,41 @@ All notable TrustLayer changes are documented here.
   flow, public profiles, and route protection, on desktop and mobile viewports.
 - CI jobs for frontend tests with coverage and for end-to-end tests, with
   coverage and Playwright reports uploaded as artifacts.
+- Invite flow: public profiles offer **Start an agreement** and **Copy user ID**;
+  the agreement form accepts `?participant=` and confirms the invitee's name.
+- Login and sign-up continue to a safe same-site `?next=` path.
+- Loading placeholders, error states with retry, and a branded 404 page.
+- Confirmation messages after accepting or completing an agreement.
+- Automated axe accessibility scans (WCAG 2.1 A/AA) in the E2E suite.
+- Per-page titles, Open Graph tags on public profiles, a TrustLayer icon, and `robots.txt`.
+- Content-Security-Policy header on all frontend responses.
+- Milestone 3 frontend report, metrics report, AI-assisted workflow
+  disclosure, and new desktop/tablet/mobile screenshots.
 
 ### Changed
 
 - Frontend now targets Node.js 22 (CI and Docker image).
+- Frontend Docker image uses Next.js standalone output and runs as a non-root user;
+  `npm run start` runs the same standalone server.
+- Added `npm run typecheck` (`next typegen && tsc`) and used it in CI.
 - The API proxy allow-list moved to `frontend/app/lib/proxy-allowlist.ts`.
+- Removed unused Next.js starter images and the default favicon.
+
+### Security
+
+- Upgraded Next.js and eslint-config-next from 16.3.6 to 16.4.6, which fixes a
+  critical advisory and several high-severity ones. Among them is
+  cross-client response injection in self-hosted apps that forward fetched
+  responses, which is the pattern the API proxy uses. `npm audit --omit=dev`
+  now reports 0 vulnerabilities.
 
 ### Fixed
 
 - Sign out was hidden on screens narrower than 760px; it is now available on phones.
 - The sign-out button ignored its intended font size because a broader reset rule won.
+- 11 text colors below WCAG AA contrast; the agreements table could not be
+  scrolled by keyboard.
+- Workspace pages briefly showed half-loaded data ("Welcome back, .").
 
 ## [milestone-2] - November 2026
 
