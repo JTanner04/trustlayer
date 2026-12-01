@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "TrustLayer",
+  title: { default: "TrustLayer — verifiable work reputation", template: "%s | TrustLayer" },
   description: "Build a portable, verifiable reputation with TrustLayer.",
 };
 

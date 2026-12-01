@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { usePreview } from "./preview-context";
 import { CURRENT_USER } from "./model";
 import { Avatar, Empty, Heading, Icon, ReviewCard } from "./ui";
+import CopyButton from "../copy-button";
 import s from "./workspace.module.css";
 
 export function PublicProfile() {
@@ -258,6 +259,11 @@ export function ProfileSettings() {
           <div className={s.divider} />
           <p className={s.smallLabel}>YOUR USER ID</p>
           <code className={s.code}>{currentUserId || "Loading…"}</code>
+          {currentUserId && (
+            <div className={s.copyRow}>
+              <CopyButton value={currentUserId} label="Copy user ID" className={s.secondary} />
+            </div>
+          )}
           <p className={s.footnote}>
             Other people will use your user ID when creating an agreement with
             you.

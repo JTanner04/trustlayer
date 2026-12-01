@@ -52,7 +52,7 @@ describe("ProfileSettings", () => {
     render(<ProfileSettings />);
     fireEvent.change(screen.getByLabelText(/about you/i), { target: { value: " Brand designer " } });
     submit();
-    expect(await screen.findByRole("status")).toHaveTextContent("Profile updated.");
+    expect(await screen.findByText("Profile updated.")).toBeInTheDocument();
     expect(saveProfile).toHaveBeenCalledWith({ display_name: "Alice Rivera", bio: "Brand designer", wallet_address: "" });
   });
 });

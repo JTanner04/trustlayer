@@ -12,6 +12,7 @@ type WorkspaceContext = State & {
   completeAgreement: (id: string) => Promise<void>;
   addReview: (agreementId: string, rating: number, text: string) => Promise<void>;
   saveProfile: (profile: Profile) => Promise<void>;
+  findMember: (id: string) => Promise<string | null>;
 };
 const Context = createContext<WorkspaceContext | null>(null);
 const emptyProfile: Profile = { display_name: "", bio: "", wallet_address: "" };
@@ -54,7 +55,10 @@ export function PreviewProvider({ children }: { children: ReactNode }) {
       setState({ currentUserId: me.user.id, profile: { ...me.profile, wallet_address: me.profile.wallet_address ?? "" }, agreements: agreements.map((agreement) => toAgreement(agreement, me.user.id)), reviews, loading: false, error: null });
     } catch (error) {
       // Expired or invalid session: send the user back to log in.
-      if (error instanceof ApiError && error.status === 401) { router.replace("/login"); return; }
+      if (error instanceof ApiError && error.status === 401) {
+        router.replace(`/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`);
+        return;
+      }
       setState((s) => ({ ...s, loading: false, error: error instanceof Error ? error.message : "Could not load your workspace." }));
     }
   }, [router]);
@@ -80,6 +84,18 @@ export function PreviewProvider({ children }: { children: ReactNode }) {
     const saved = await api<Profile>(`profiles/${state.currentUserId}`, { method: "PUT", body: JSON.stringify({ ...profile, wallet_address: profile.wallet_address || null }) });
     setState((s) => ({ ...s, profile: { ...saved, wallet_address: saved.wallet_address ?? "" } }));
   }
-  return <Context.Provider value={{ ...state, reload, createAgreement, acceptAgreement, completeAgreement, addReview, saveProfile }}>{children}</Context.Provider>;
+  // Looks up another member's display name by user ID; null when no such member exists.
+  // Stable identity so components can use it as an effect dependency.
+  const findMember = useCallback(async (id: string) => {
+    try {
+      const name = (await api<{ display_name: string }>(`profiles/${encodeURIComponent(id)}`)).display_name;
+      rememberDisplayNames({ [id]: name });
+      return name;
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) return null;
+      throw error;
+    }
+  }, []);
+  return <Context.Provider value={{ ...state, reload, createAgreement, acceptAgreement, completeAgreement, addReview, saveProfile, findMember }}>{children}</Context.Provider>;
 }
 export function usePreview() { const value = useContext(Context); if (!value) throw new Error("Workspace provider is required"); return value; }

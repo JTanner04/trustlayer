@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { PreviewProvider, usePreview } from "./preview-context";
-import { Avatar, Icon, type IconName } from "./ui";
+import { Avatar, Empty, Icon, WorkspaceSkeleton, type IconName } from "./ui";
 import s from "./workspace.module.css";
 const links: { href: string; label: string; icon: IconName }[] = [
   { href: "/dashboard", label: "Overview", icon: "grid" },
@@ -15,7 +15,7 @@ const links: { href: string; label: string; icon: IconName }[] = [
 function Workspace({ children }: { children: ReactNode }) {
   const path = usePathname();
   const router = useRouter();
-  const { profile, agreements } = usePreview();
+  const { profile, agreements, loading, error, reload } = usePreview();
   const [signingOut, setSigningOut] = useState(false);
   const current = links.find((l) => path.startsWith(l.href));
   async function signOut() {
@@ -107,7 +107,18 @@ function Workspace({ children }: { children: ReactNode }) {
           <span>Blockchain verification is still in development</span>
         </div>
         <main id="workspace-content" className={s.content} key={path}>
-          {children}
+          {loading ? (
+            <WorkspaceSkeleton />
+          ) : error ? (
+            <Empty title="We couldn’t load your workspace">
+              <p role="alert">{error}</p>
+              <button type="button" className={s.primary} onClick={() => void reload()}>
+                Try again
+              </button>
+            </Empty>
+          ) : (
+            children
+          )}
         </main>
         <footer className={s.footer}>
           TrustLayer <span>Real work. Verifiable reputation.</span>

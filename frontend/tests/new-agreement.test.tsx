@@ -1,14 +1,15 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NewAgreement } from "@/app/components/workspace/agreements";
 
 const { push, router } = vi.hoisted(() => { const push = vi.fn(); return { push, router: { push } }; });
 const createAgreement = vi.fn();
+const findMember = vi.fn();
 const SELF = "11111111-1111-4111-8111-111111111111";
 const OTHER = "22222222-2222-4222-8222-222222222222";
 
 vi.mock("next/navigation", () => ({ useRouter: () => router, useParams: () => ({}) }));
-vi.mock("@/app/components/workspace/preview-context", () => ({ usePreview: () => ({ createAgreement, currentUserId: SELF }) }));
+vi.mock("@/app/components/workspace/preview-context", () => ({ usePreview: () => ({ createAgreement, currentUserId: SELF, findMember }) }));
 
 function fill(title: string, participant: string, description = "") {
   fireEvent.change(screen.getByLabelText(/agreement title/i), { target: { value: title } });
@@ -19,11 +20,12 @@ function fill(title: string, participant: string, description = "") {
 }
 
 describe("NewAgreement", () => {
-  beforeEach(() => { push.mockReset(); createAgreement.mockReset(); });
+  beforeEach(() => { push.mockReset(); createAgreement.mockReset(); findMember.mockReset().mockResolvedValue("Bob Chen"); });
 
-  it("requires a title", () => {
+  it("requires a title", async () => {
     render(<NewAgreement />);
     fill("   ", OTHER);
+    await act(async () => {});
     expect(screen.getByRole("alert")).toHaveTextContent("Add a title");
     expect(createAgreement).not.toHaveBeenCalled();
   });
@@ -55,5 +57,27 @@ describe("NewAgreement", () => {
     fill("Logo design", OTHER);
     expect(await screen.findByRole("alert")).toHaveTextContent("Participant not found.");
     expect(push).not.toHaveBeenCalled();
+  });
+
+  it("pre-fills the participant from an invite link and names them", async () => {
+    render(<NewAgreement initialParticipant={OTHER} />);
+    expect(screen.getByLabelText(/participant user id/i)).toHaveValue(OTHER);
+    expect(await screen.findByText("✓ Inviting Bob Chen")).toBeInTheDocument();
+    expect(findMember).toHaveBeenCalledWith(OTHER);
+  });
+
+  it("says when no member has the ID", async () => {
+    findMember.mockResolvedValue(null);
+    render(<NewAgreement />);
+    fireEvent.change(screen.getByLabelText(/participant user id/i), { target: { value: OTHER } });
+    expect(await screen.findByText("No TrustLayer member has this ID.")).toBeInTheDocument();
+  });
+
+  it("does not look up incomplete IDs or the user's own ID", async () => {
+    render(<NewAgreement />);
+    fireEvent.change(screen.getByLabelText(/participant user id/i), { target: { value: "2222" } });
+    fireEvent.change(screen.getByLabelText(/participant user id/i), { target: { value: SELF } });
+    await act(async () => {});
+    expect(findMember).not.toHaveBeenCalled();
   });
 });

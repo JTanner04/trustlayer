@@ -1,0 +1,12 @@
+.page { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #f7f8f3; color: #19342c; font-family: Arial, Helvetica, sans-serif; }
+.card { max-width: 520px; text-align: center; }
+.brand { color: #173f31; font-size: 22px; font-weight: 800; letter-spacing: -1px; text-decoration: none; }
+.brand span { color: #b85c36; }
+.eyebrow { margin: 40px 0 10px; color: #6b7a63; font-family: monospace; font-size: 11px; letter-spacing: 1.5px; }
+.card h1 { margin: 0; font-size: clamp(32px, 6vw, 46px); letter-spacing: -2px; line-height: 1.1; }
+.card p { color: #5a6c63; font-size: 16px; line-height: 1.6; }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 24px; }
+.primary, .secondary { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 18px; border-radius: 8px; font: inherit; font-weight: 700; font-size: 14px; text-decoration: none; cursor: pointer; }
+.primary { border: 0; background: #2b503b; color: #fcfff5; }
+.secondary { border: 1px solid #bfcfbd; background: transparent; color: #173f31; }
+.primary:focus-visible, .secondary:focus-visible, .brand:focus-visible { outline: 3px solid #ab653e; outline-offset: 3px; }
